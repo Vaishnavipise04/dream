@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'All Inquiries' if section == 'inquiries' else 'Dashboard' }}{% endblock %}
+
+{% block content %}
+{% set badge_class = {
+    'New': 'badge-new',
+    'Contacted': 'badge-contacted',
+    'Enrolled': 'badge-enrolled',
+    'Closed': 'badge-closed'
+} %}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Overview</span>
+        <h2>{{ 'All Inquiries' if section == 'inquiries' else 'Dashboard' }}</h2>
+        <p>Track course inquiries, update their status, and keep your admissions pipeline moving.</p>
+    </div>
+    <a href="{{ url_for('web.add_inquiry') }}" class="btn btn-brand">
+        <i class="bi bi-plus-lg me-1"></i> Add Inquiry
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="stat-card stat-total">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-body">
+                <span class="stat-label">Total Inquiries</span>
+                <span class="stat-value">{{ summary.total }}</span>
+                <span class="stat-hint">All records in the system</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card stat-new">
+            <div class="stat-icon"><i class="bi bi-stars"></i></div>
+            <div class="stat-body">
+                <span class="stat-label">New Inquiries</span>
+                <span class="stat-value">{{ summary.new }}</span>
+                <span class="stat-hint">Waiting for first contact</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card stat-enrolled">
+            <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
+            <div class="stat-body">
+                <span class="stat-label">Enrolled Inquiries</span>
+                <span class="stat-value">{{ summary.enrolled }}</span>
+                <span class="stat-hint">Successfully converted</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel" id="inquiries">
+    <div class="panel-header">
+        <div>
+            <h3>Inquiry Records</h3>
+            <p>Search by student name or phone number, then narrow down by status.</p>
+        </div>
+        <span class="record-count">{{ inquiries|length }} shown</span>
+    </div>
+
+    <form class="filter-bar" method="get"
+          action="{{ url_for('web.inquiries') if section == 'inquiries' else url_for('web.dashboard') }}">
+        <div class="filter-search">
+            <i class="bi bi-search"></i>
+            <input type="text" name="search" class="form-control"
+                   placeholder="Search by name or phone..." value="{{ search }}">
+        </div>
+        <select name="status" class="form-select filter-select">
+            <option value="">All Statuses</option>
+            {% for status in statuses %}
+                <option value="{{ status }}" {{ 'selected' if active_status == status }}>{{ status }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-brand">
+            <i class="bi bi-funnel me-1"></i> Filter
+        </button>
+        {% if search or active_status %}
+            <a href="{{ url_for('web.inquiries') if section == 'inquiries' else url_for('web.dashboard') }}"
+               class="btn btn-light-soft">Reset</a>
+        {% endif %}
+    </form>
+
+    {% if inquiries %}
+        <div class="table-responsive">
+            <table class="table app-table align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student Name</th>
+                        <th>Phone</th>
+                        <th>Course Name</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inquiry in inquiries %}
+                        <tr>
+                            <td class="cell-id">#{{ inquiry.id }}</td>
+                            <td>
+                                <div class="student-cell">
+                                    <span class="avatar-initial">{{ inquiry.student_name[:1]|upper }}</span>
+                                    <span class="student-name">{{ inquiry.student_name }}</span>
+                                </div>
+                            </td>
+                            <td class="cell-phone">{{ inquiry.phone }}</td>
+                            <td>{{ inquiry.course_name }}</td>
+                            <td>
+                                <span class="status-badge {{ badge_class.get(inquiry.status, 'badge-closed') }}">
+                                    {{ inquiry.status }}
+                                </span>
+                            </td>
+                            <td class="cell-date">
+                                {{ inquiry.created_at.strftime('%d %b %Y, %I:%M %p') if inquiry.created_at else '-' }}
+                            </td>
+                            <td class="text-end">
+                                <div class="table-actions">
+                                    <a href="{{ url_for('web.view_inquiry', inquiry_id=inquiry.id) }}"
+                                       class="icon-btn icon-view" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('web.edit_inquiry', inquiry_id=inquiry.id) }}"
+                                       class="icon-btn icon-edit" title="Edit status">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <form method="post"
+                                          action="{{ url_for('web.delete_inquiry', inquiry_id=inquiry.id) }}"
+                                          data-confirm="Delete the inquiry for {{ inquiry.student_name }}? This action cannot be undone."
+                                          class="d-inline">
+                                        <button type="submit" class="icon-btn icon-delete" title="Delete">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+            <h4>No inquiries found</h4>
+            {% if search or active_status %}
+                <p>No records match your filters. Try a different search or reset the filters.</p>
+                <a href="{{ url_for('web.inquiries') if section == 'inquiries' else url_for('web.dashboard') }}"
+                   class="btn btn-light-soft">Clear filters</a>
+            {% else %}
+                <p>Get started by adding your first course inquiry.</p>
+                <a href="{{ url_for('web.add_inquiry') }}" class="btn btn-brand">
+                    <i class="bi bi-plus-lg me-1"></i> Add Inquiry
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

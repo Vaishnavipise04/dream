@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Add Inquiry{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">New Record</span>
+        <h2>Add Inquiry</h2>
+        <p>Capture a prospective student's details. New inquiries start with the status <strong>New</strong>.</p>
+    </div>
+    <a href="{{ url_for('web.dashboard') }}" class="btn btn-light-soft">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="panel form-panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Inquiry Details</h3>
+                    <p>All fields are required. The phone number must be exactly 10 digits.</p>
+                </div>
+            </div>
+
+            <form method="post" action="{{ url_for('web.add_inquiry') }}" novalidate>
+                <div class="mb-4">
+                    <label for="student_name" class="form-label">Student Name</label>
+                    <div class="input-group input-icon-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control {{ 'is-invalid' if errors.student_name }}"
+                               id="student_name" name="student_name"
+                               placeholder="e.g. Vaishnavi Pise"
+                               value="{{ form.student_name if form.student_name is defined else '' }}"
+                               maxlength="120" autocomplete="off">
+                        {% if errors.student_name %}
+                            <div class="invalid-feedback">{{ errors.student_name }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <div class="input-group input-icon-group">
+                        <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                        <input type="tel" class="form-control phone-input {{ 'is-invalid' if errors.phone }}"
+                               id="phone" name="phone"
+                               placeholder="10-digit mobile number"
+                               value="{{ form.phone if form.phone is defined else '' }}"
+                               maxlength="10" inputmode="numeric" pattern="[0-9]{10}" autocomplete="off">
+                        {% if errors.phone %}
+                            <div class="invalid-feedback">{{ errors.phone }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-text">Digits only &middot; exactly 10 characters.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="course_name" class="form-label">Course Name</label>
+                    <div class="input-group input-icon-group">
+                        <span class="input-group-text"><i class="bi bi-book"></i></span>
+                        <input type="text" class="form-control {{ 'is-invalid' if errors.course_name }}"
+                               id="course_name" name="course_name"
+                               placeholder="e.g. Python Full Stack"
+                               value="{{ form.course_name if form.course_name is defined else '' }}"
+                               maxlength="120" autocomplete="off">
+                        {% if errors.course_name %}
+                            <div class="invalid-feedback">{{ errors.course_name }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-brand">
+                        <i class="bi bi-check2 me-1"></i> Save Inquiry
+                    </button>
+                    <a href="{{ url_for('web.dashboard') }}" class="btn btn-light-soft">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="panel info-panel">
+            <div class="info-icon"><i class="bi bi-shield-check"></i></div>
+            <h4>Validation Rules</h4>
+            <ul class="info-list">
+                <li><i class="bi bi-check2"></i> Student name cannot be empty.</li>
+                <li><i class="bi bi-check2"></i> Phone must contain exactly 10 digits.</li>
+                <li><i class="bi bi-check2"></i> Course name cannot be empty.</li>
+                <li><i class="bi bi-check2"></i> Duplicate open inquiries are blocked.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

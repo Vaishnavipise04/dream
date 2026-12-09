@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Inquiry{% endblock %}
+
+{% block content %}
+{% set badge_class = {
+    'New': 'badge-new',
+    'Contacted': 'badge-contacted',
+    'Enrolled': 'badge-enrolled',
+    'Closed': 'badge-closed'
+} %}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Update Record</span>
+        <h2>Edit Inquiry Status</h2>
+        <p>Change the pipeline status for this inquiry. Student details stay unchanged.</p>
+    </div>
+    <a href="{{ url_for('web.dashboard') }}" class="btn btn-light-soft">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="panel form-panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Status Update</h3>
+                    <p>Inquiry #{{ inquiry.id }} &middot; {{ inquiry.student_name }}</p>
+                </div>
+                <span class="status-badge {{ badge_class.get(inquiry.status, 'badge-closed') }}">{{ inquiry.status }}</span>
+            </div>
+
+            <form method="post" action="{{ url_for('web.edit_inquiry', inquiry_id=inquiry.id) }}">
+                <div class="mb-4">
+                    <label for="status" class="form-label">Inquiry Status</label>
+                    <select id="status" name="status"
+                            class="form-select {{ 'is-invalid' if errors.status }}">
+                        {% for status in statuses %}
+                            <option value="{{ status }}" {{ 'selected' if inquiry.status == status }}>{{ status }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if errors.status %}
+                        <div class="invalid-feedback">{{ errors.status }}</div>
+                    {% endif %}
+                    <div class="form-text">Allowed values: New, Contacted, Enrolled, Closed.</div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-brand">
+                        <i class="bi bi-check2 me-1"></i> Update Status
+                    </button>
+                    <a href="{{ url_for('web.dashboard') }}" class="btn btn-light-soft">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="panel detail-panel">
+            <h4>Student Summary</h4>
+            <dl class="detail-list">
+                <div><dt>Student</dt><dd>{{ inquiry.student_name }}</dd></div>
+                <div><dt>Phone</dt><dd>{{ inquiry.phone }}</dd></div>
+                <div><dt>Course</dt><dd>{{ inquiry.course_name }}</dd></div>
+                <div><dt>Created</dt><dd>{{ inquiry.created_at.strftime('%d %b %Y, %I:%M %p') if inquiry.created_at else '-' }}</dd></div>
+            </dl>
+            <a href="{{ url_for('web.view_inquiry', inquiry_id=inquiry.id) }}" class="btn btn-light-soft w-100">
+                <i class="bi bi-eye me-1"></i> View full details
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
