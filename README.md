@@ -1,48 +1,80 @@
-# Mini Course Inquiry Tracker
+# Course Inquiry Tracker
 
-A full-stack Course Inquiry Tracker built with Python Flask, SQLite, SQLAlchemy, Jinja2, and Bootstrap 5. It provides an admin dashboard for managing course inquiries and a JSON REST API.
+A full-stack **Course Inquiry Tracker** web application built with **Python, Flask, SQLAlchemy, Jinja2 and Bootstrap 5**. It provides a clean admin dashboard for managing student course inquiries and a well-structured **JSON REST API** for programmatic access.
 
-Built for the **Dream Software Development and Research Center, Solapur** - Python Flask Intern 24-Hour Mini Assessment.
+Built for the **Dream Software Development and Research Center, Solapur** as part of the Python Flask Intern 24-Hour Mini Assessment.
+
+---
+
+## Project Overview
+
+Educational institutes receive a large number of course inquiries from prospective students across different channels. Tracking these inquiries manually (in notebooks or spreadsheets) leads to missed follow-ups, duplicate entries and a poor conversion experience.
+
+**Course Inquiry Tracker** centralises everything in a single admin dashboard. Staff can capture an inquiry, track its lifecycle from **New → Contacted → Enrolled → Closed**, search and filter records instantly, and get a real-time snapshot of the admissions pipeline — all backed by a safe, validated database layer and a reusable REST API.
+
+---
+
+## Objectives
+
+- Provide a single, reliable system to record and manage course inquiries.
+- Reduce missed follow-ups with clear, trackable inquiry statuses.
+- Prevent duplicate inquiries for the same student and course.
+- Give administrators instant visibility into the admissions pipeline (total, new, enrolled).
+- Enforce consistent validation across the web UI and the API.
+- Demonstrate clean Flask architecture: application factory, blueprints, a service layer, shared validators and automated tests.
+- Expose the same business logic through a documented JSON REST API for future integrations.
+
+---
 
 ## Features
 
-- Dashboard with live **Total / New / Enrolled** statistics
-- Inquiry table with ID, student, phone, course, status, created date, and actions
-- Add inquiry form with server-side validation and friendly errors
-- Edit inquiry status (New, Contacted, Enrolled, Closed)
-- Delete inquiry with confirmation
-- Search by student name or phone (partial match)
-- Filter by status
-- Duplicate rule: blocks same phone + same course when an open inquiry (`New` or `Contacted`) exists
-- Responsive admin UI (Bootstrap 5)
-- JSON REST API with proper status codes (`200`, `201`, `400`, `404`, `405`, `409`)
-- Automated tests (pytest)
+- **Live dashboard statistics** — Total, New and Enrolled counts.
+- **Inquiry management** — add, view, edit status and delete inquiries.
+- **Status lifecycle** — `New`, `Contacted`, `Enrolled`, `Closed`.
+- **Search** by student name or phone number (partial match).
+- **Filter** inquiries by status.
+- **Duplicate detection** — blocks the same phone + same course when an open inquiry (`New` or `Contacted`) already exists.
+- **Server-side validation** with friendly, field-level error messages.
+- **Responsive admin UI** built with Bootstrap 5 + Bootstrap Icons.
+- **JSON REST API** with correct HTTP status codes (`200`, `201`, `400`, `404`, `405`, `409`).
+- **Centralised business logic** in a service layer, shared by web routes and the API.
+- **Automated test suite** (33 tests) using `pytest`.
+- **CLI helpers** for database initialisation and demo seeding.
 
-## Tech Stack
+---
 
-- **Backend:** Python 3.9+, Flask 3.1
-- **ORM:** Flask-SQLAlchemy / SQLAlchemy
-- **Database:** SQLite
-- **Frontend:** HTML, CSS, JavaScript, Bootstrap 5, Jinja2
-- **Testing:** pytest
+## Technologies Used
 
-## Project Structure
+| Layer | Technology |
+|---|---|
+| Language | Python 3.9+ |
+| Web Framework | Flask 3.1 |
+| ORM | Flask-SQLAlchemy 3.1 / SQLAlchemy 2.0 |
+| Database | SQLite |
+| Templating | Jinja2 |
+| Frontend | HTML5, CSS3, JavaScript, Bootstrap 5, Bootstrap Icons |
+| Testing | pytest |
+| Deployment | Gunicorn (Procfile) / Render |
+
+---
+
+## Project Folder Structure
 
 ```text
-dream-course-inquiry-tracker/
+course-inquiry-tracker/
 |-- app/
-|   |-- __init__.py
-|   |-- models.py
+|   |-- __init__.py              # Application factory, error handlers, CLI commands
+|   |-- models.py                # SQLAlchemy models & allowed statuses
 |   |-- routes/
 |   |   |-- __init__.py
-|   |   |-- web_routes.py
-|   |   `-- api_routes.py
+|   |   |-- web_routes.py        # Server-rendered HTML pages
+|   |   `-- api_routes.py        # JSON REST API
 |   |-- services/
 |   |   |-- __init__.py
-|   |   `-- inquiry_service.py
+|   |   `-- inquiry_service.py   # Business logic & duplicate rule
 |   |-- utils/
 |   |   |-- __init__.py
-|   |   `-- validators.py
+|   |   `-- validators.py        # Shared validation helpers
 |   |-- templates/
 |   |   |-- base.html
 |   |   |-- dashboard.html
@@ -53,36 +85,100 @@ dream-course-inquiry-tracker/
 |   `-- static/
 |       |-- css/style.css
 |       |-- js/script.js
-|       `-- images/.gitkeep
+|       `-- images/              # Screenshots / assets
 |-- tests/
 |   |-- conftest.py
 |   |-- test_web.py
 |   `-- test_api.py
-|-- instance/
-|-- config.py
-|-- run.py
+|-- instance/                    # Local SQLite database (git-ignored)
+|-- config.py                    # Configuration (dev & test)
+|-- run.py                       # Application entry point
+|-- Procfile                     # Gunicorn process definition
 |-- requirements.txt
 |-- .gitignore
 `-- README.md
 ```
 
-## Setup (Windows)
+---
 
+## Installation Instructions
+
+### Prerequisites
+- Python 3.9 or newer
+- pip
+- Git
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/Vaishnavipise04/course-inquiry-tracker.git
+cd course-inquiry-tracker
+```
+
+### 2. Create and activate a virtual environment
+
+**Windows**
 ```bash
 python -m venv venv
 venv\Scripts\activate
+```
+
+**macOS / Linux**
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+```bash
 pip install -r requirements.txt
+```
+
+---
+
+## How to Run the Project
+
+Start the development server:
+```bash
 python run.py
 ```
 
-Open: http://127.0.0.1:5000
+Open your browser at: **http://127.0.0.1:5000**
 
-### Optional CLI
-
+### Optional: Seed sample data
 ```bash
 flask --app run.py init-db
 flask --app run.py seed
 ```
+
+The database and tables are created automatically on first run. The local SQLite file is stored in `instance/` and is excluded from Git.
+
+### Run the test suite
+```bash
+python -m pytest -q
+```
+
+---
+
+## Screenshots
+
+> Add your own screenshots to `app/static/images/` and reference them below.
+
+| Dashboard | Add Inquiry |
+|---|---|
+| ![Dashboard](app/static/images/dashboard.png) | ![Add Inquiry](app/static/images/add-inquiry.png) |
+
+| Edit Status | Inquiry Details |
+|---|---|
+| ![Edit Status](app/static/images/edit-inquiry.png) | ![Inquiry Details](app/static/images/view-inquiry.png) |
+
+Suggested screenshots to capture:
+- Admin dashboard with statistics cards and inquiry table
+- Add Inquiry form (including validation errors)
+- Edit inquiry status page
+- Inquiry details view
+- JSON API response (`/api/inquiries`)
+
+---
 
 ## Database Schema (`inquiries`)
 
@@ -95,22 +191,30 @@ flask --app run.py seed
 | status | Text | New / Contacted / Enrolled / Closed (default: New) |
 | created_at | DateTime | Auto generated |
 
+---
+
 ## Validation & Business Rules
 
-- `student_name`, `phone`, and `course_name` are required.
-- `phone` must be exactly 10 digits.
+- `student_name`, `phone` and `course_name` are required.
+- `phone` must be exactly **10 digits**.
 - `status` must be one of: `New`, `Contacted`, `Enrolled`, `Closed`.
 - Duplicate is blocked when the same `phone` + same `course_name` already has an open inquiry (`New` or `Contacted`).
-- All DB access uses SQLAlchemy ORM (parameterized/safe queries).
+- All database access uses the SQLAlchemy ORM (parameterised / safe queries).
+
+---
 
 ## Web Routes
 
-- `GET /` - Dashboard (summary + table + search/filter)
-- `GET /inquiries` - Inquiry list view
-- `GET/POST /inquiries/add` - Add inquiry
-- `GET /inquiries/<id>` - View inquiry
-- `GET/POST /inquiries/<id>/edit` - Update status
-- `POST /inquiries/<id>/delete` - Delete inquiry
+| Method | Route | Description |
+|---|---|---|
+| GET | `/` | Dashboard (statistics + table + search / filter) |
+| GET | `/inquiries` | Full inquiry list view |
+| GET / POST | `/inquiries/add` | Add a new inquiry |
+| GET | `/inquiries/<id>` | View a single inquiry |
+| GET / POST | `/inquiries/<id>/edit` | Update inquiry status |
+| POST | `/inquiries/<id>/delete` | Delete an inquiry |
+
+---
 
 ## REST API
 
@@ -157,42 +261,46 @@ Example summary response:
 
 ### API Status Codes
 
-- `200 OK` - successful GET/PATCH/DELETE
-- `201 Created` - inquiry created
-- `400 Bad Request` - validation/invalid JSON/invalid status filter
-- `404 Not Found` - inquiry not found
-- `405 Method Not Allowed` - wrong method
-- `409 Conflict` - duplicate open inquiry
+| Code | Meaning |
+|---|---|
+| `200 OK` | Successful GET / PATCH / DELETE |
+| `201 Created` | Inquiry created |
+| `400 Bad Request` | Validation / invalid JSON / invalid status filter |
+| `404 Not Found` | Inquiry not found |
+| `405 Method Not Allowed` | Wrong HTTP method |
+| `409 Conflict` | Duplicate open inquiry |
 
-## Testing
-
-```bash
-venv\Scripts\activate
-python -m pytest -q
-```
+---
 
 ## Deployment (Render)
 
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn run:app`
-- Add env var: `SECRET_KEY=<strong-random-value>`
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `gunicorn run:app`
+- **Environment variable:** `SECRET_KEY=<strong-random-value>`
 
-Note: SQLite on free hosting may reset on redeploy; use a persistent disk or managed DB for production.
+> Note: SQLite on free hosting tiers may reset on redeploy. Use a persistent disk or a managed database (e.g. PostgreSQL) for production.
 
-## GitHub Submission Checklist
+---
 
-- [x] `requirements.txt`
-- [x] `.gitignore` (excludes `venv/`, `__pycache__/`, local db files)
-- [x] README with setup + API curl examples
-- [x] Meaningful commit history (3+ commits)
+## Future Scope
 
-Suggested commit sequence:
-1. `chore: initialize flask project structure`
-2. `feat: add inquiry model, validation, and dashboard CRUD`
-3. `feat: add JSON API, duplicate rule, and tests`
-4. `docs: add README and deployment notes`
+- **Authentication & roles** — admin login with role-based access control.
+- **Follow-up reminders** — scheduled notifications and next-action dates for open inquiries.
+- **Notes & activity history** — per-inquiry comments and a full audit trail of status changes.
+- **Advanced analytics** — charts for conversion rates, enquiries over time and course popularity.
+- **Pagination & bulk actions** — handle large datasets efficiently.
+- **Export / import** — CSV and Excel export of inquiry data.
+- **Email / SMS integration** — automated acknowledgment and follow-up messages.
+- **Managed production database** — PostgreSQL / MySQL with migrations (Alembic).
+- **API authentication** — token-based access and rate limiting.
+- **PWA / mobile-friendly enhancements** for on-the-go admissions teams.
+
+---
 
 ## Author
 
-Dream Software Development and Research Center, Solapur  
-Python Flask Intern - 24-Hour Mini Assessment
+**Vaishnavi Pise**
+Dream Software Development and Research Center, Solapur
+Python Flask Intern — 24-Hour Mini Assessment
+
+GitHub: [@Vaishnavipise04](https://github.com/Vaishnavipise04)
