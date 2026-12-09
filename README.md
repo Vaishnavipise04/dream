@@ -61,7 +61,7 @@ Educational institutes receive a large number of course inquiries from prospecti
 ## Project Folder Structure
 
 ```text
-course-inquiry-tracker/
+dream/
 |-- app/
 |   |-- __init__.py              # Application factory, error handlers, CLI commands
 |   |-- models.py                # SQLAlchemy models & allowed statuses
@@ -110,8 +110,8 @@ course-inquiry-tracker/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/Vaishnavipise04/course-inquiry-tracker.git
-cd course-inquiry-tracker
+git clone https://github.com/Vaishnavipise04/dream.git
+cd dream
 ```
 
 ### 2. Create and activate a virtual environment
